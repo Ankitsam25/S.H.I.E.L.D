@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+# dataset and recordings: contain real people's faces
+data/
+reports/
+# notebook outputs include dataset face images
+SHIELD_v2.ipynb
+# only the files the app needs at runtime are kept
+models/*
+!models/eyenet.onnx
+!models/shield_final.onnx
+!models/face_landmarker.task
+!models/alarm.wav
