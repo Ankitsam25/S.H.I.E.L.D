@@ -11,3 +11,7 @@ models/*
 !models/shield_final.onnx
 !models/face_landmarker.task
 !models/alarm.wav
+
+# copied here by the Render build
+site/*.onnx
+site/*.task

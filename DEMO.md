@@ -12,6 +12,13 @@
 
 The dataset is not included; only training needs it.
 
+## Online version (`site/`)
+The same monitor in JavaScript: it runs fully in the visitor's browser, so no video is uploaded. Deploy it as a Render Static Site:
+- Build command: `cp models/*.onnx models/*.task site/`
+- Publish directory: `site`
+
+`site/engine.js` is a port of `src/engine.py`; change both together.
+
 ## How it decides
 MediaPipe finds the face. EyeNet and the landmark eyelid score must agree that the eyes are closed.
 The alarm sounds when the eyes stay closed for 1 s, or on a slow closure (0.3 s or more) while PERCLOS is 15% or higher.
