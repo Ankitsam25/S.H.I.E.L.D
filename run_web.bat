@@ -1,4 +1,5 @@
 @echo off
 cd /d "%~dp0"
-.venv\Scripts\python.exe src\web.py
+call "%~dp0setup.bat" || (pause & exit /b 1)
+.venv\Scripts\python.exe src\web.py %*
 pause

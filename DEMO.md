@@ -4,12 +4,13 @@
 - `run.bat`: desktop window. Keys: Q quit, R recalibrate, M mute
 - `python src/app.py --video file.mp4 --save out.mp4`: run on a recording
 
-## Setup (Windows, Python 3.12)
-```
-py -3.12 -m venv .venv
-.venv\Scripts\python -m pip install -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu
-```
-Then double-click `run_web.bat`. The dataset is not included; only training needs it.
+## Setup (Windows)
+1. Install Python 3.12: `winget install Python.Python.3.12`
+2. On GitHub choose Code > Download ZIP, then extract the ZIP.
+3. Double-click `run_web.bat`. The first run installs the libraries (internet needed, several minutes). If Windows shows a security warning for a downloaded file, choose Run.
+4. When the browser opens, press Start camera and look straight ahead for 8 seconds.
+
+The dataset is not included; only training needs it.
 
 ## How it decides
 MediaPipe finds the face. EyeNet and the landmark eyelid score must agree that the eyes are closed.
