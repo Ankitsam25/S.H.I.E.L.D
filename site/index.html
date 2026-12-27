@@ -1,58 +1,119 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SHIELD Driver Monitor</title><link rel="icon" href="data:,">
 <style>
-:root{--bg:#f3f5f4;--card:#fff;--ink:#17211d;--dim:#5b6863;--line:#d9dfdc;--state:#66736e}
-@media(prefers-color-scheme:dark){:root{--bg:#111715;--card:#1a2220;--ink:#eaf0ed;--dim:#9daaa5;--line:#2e3936}}
-body[data-s=ALERT]{--state:#1b7f4b}body[data-s=CALIBRATING]{--state:#22669c}body[data-s=WARNING]{--state:#a65a00}body[data-s=DROWSY]{--state:#c22525}
+:root{color-scheme:dark;--bg:#0b1016;--panel:#131b24;--line:#243140;--ink:#eef3f7;--dim:#93a4b3;--s:#7f91a1;--on:#0b1016}
+body[data-s=ALERT]{--s:#45dd9b}body[data-s=CALIBRATING]{--s:#62bdfb}body[data-s=WARNING]{--s:#ffb547}body[data-s=DROWSY]{--s:#ff4d4d}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Segoe UI",system-ui,sans-serif}
-header{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;padding:18px 28px}h1{font-size:24px;margin:0;letter-spacing:.04em}header p{margin:0;color:var(--dim)}
-main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;padding:0 28px 28px;max-width:1500px;margin:auto}
-#stage{position:relative;background:#0c100f;border-radius:12px;overflow:hidden;aspect-ratio:4/3;max-height:calc(100vh - 170px);width:100%;border:6px solid var(--state)}
-video,canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transform:scaleX(-1)}
-#start{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;color:#fff;text-align:center;padding:24px;z-index:2}
-#start p{margin:0;max-width:44ch;color:#c4cfca}[hidden]{display:none!important}
-button{font:inherit;font-weight:600;padding:10px 18px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
-button:focus-visible{outline:3px solid #4c9ce0;outline-offset:2px}#go{background:#1b7f4b;border-color:#1b7f4b;color:#fff;font-size:18px;padding:13px 28px}
-#status{background:var(--state);color:#fff;border-radius:12px;padding:18px 20px;min-height:116px}#state{font-size:32px;font-weight:700;line-height:1.15}#why{margin-top:4px}
-aside{display:grid;gap:16px;align-content:start}dl{margin:0;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px 18px}
-dl div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}dl div:last-child{border:0}dt{color:var(--dim)}dd{margin:0;font-weight:600;font-size:18px;font-variant-numeric:tabular-nums}
-dt small{display:block}#log{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 18px}h2{font-size:16px;margin:0 0 8px}ol{list-style:none;margin:0;padding:0;max-height:170px;overflow:auto;font-size:14px}li{padding:3px 0}time{color:var(--dim);margin-right:8px;font-variant-numeric:tabular-nums}
-.row{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}@media(max-width:900px){main{grid-template-columns:minmax(0,1fr);padding:0 14px 20px}header{padding:14px}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+h1,#state,dd,button,.tag{font-family:Bahnschrift,"DIN Alternate","Roboto Condensed","Segoe UI",system-ui,sans-serif}
+header{display:flex;align-items:baseline;gap:6px 16px;flex-wrap:wrap;padding:18px 28px 14px;max-width:1560px;margin:auto}h1{font-size:28px;letter-spacing:.06em;margin:0}header p{margin:0;color:var(--dim)}
+main{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:20px;padding:0 28px 28px;max-width:1560px;margin:auto}
+#stage{position:relative;background:#05080b;border-radius:14px;overflow:hidden;aspect-ratio:16/9;max-height:calc(100vh - 160px);width:100%;box-shadow:0 0 0 3px var(--s)}
+video,#c{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}video{transform:scaleX(-1)}
+#red{position:absolute;inset:0;pointer-events:none;opacity:0;box-shadow:inset 0 0 130px 40px #ff2020}body[data-s=DROWSY] #red{opacity:.85;animation:p .5s infinite alternate}@keyframes p{to{opacity:.3}}
+#start{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:16px;text-align:center;padding:24px;z-index:2}
+#start p{margin:0;max-width:46ch;color:#c3d0db}#start small{color:var(--dim);max-width:52ch;font-size:14px}[hidden]{display:none!important}
+button{font-size:17px;padding:10px 18px;border-radius:9px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}button:hover{border-color:var(--dim)}button:disabled{opacity:.6;cursor:wait}
+button:focus-visible{outline:3px solid #62bdfb;outline-offset:2px}#go{background:#45dd9b;border-color:#45dd9b;color:#06150e;font-size:21px;padding:14px 32px}
+.row{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+aside{display:grid;gap:14px;align-content:start}.box,dl{background:var(--panel);border:1px solid var(--line);border-radius:14px;margin:0;padding:14px 18px}
+#status{background:var(--s);color:var(--on);border-radius:14px;padding:16px 20px;min-height:112px}#state{font-size:40px;line-height:1.05}#why{margin-top:6px}
+h2{font-size:15px;font-weight:600;margin:0 0 8px}#trace{display:block;width:100%;height:84px}
+dl{padding:4px 18px}dl div{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}dl div:last-child{border:0}dt{color:var(--dim)}dt small{display:block;font-size:13px}dd{margin:0;font-size:22px;font-variant-numeric:tabular-nums;text-align:right}
+ol{list-style:none;margin:0;padding:0;max-height:140px;overflow:auto;font-size:14px}li{padding:3px 0}time{color:var(--dim);margin-right:8px;font-variant-numeric:tabular-nums}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr);padding:0 14px 20px;gap:14px}header{padding:14px}#stage{max-height:62vh}}
+@media(prefers-reduced-motion:reduce){#red{animation:none!important}}
 </style></head><body data-s="OFF">
 <header><h1>SHIELD</h1><p>Driver drowsiness monitor. Your video never leaves this device.</p></header>
-<main><section><div id="stage"><video id="v" autoplay playsinline muted></video><canvas id="c"></canvas>
-<div id="start"><button id="go">Start camera</button><p id="msg">Sit facing the camera and look straight ahead for the first 8 seconds. Keep this tab open in front: browsers pause hidden tabs. Research prototype, do not rely on it while driving.</p></div></div>
-<div class="row"><button id="cal">Recalibrate</button><button id="mute" aria-pressed="false">Mute alarm</button><button id="stop">Stop camera</button></div></section>
+<main><section><div id="stage"><video id="v" autoplay playsinline muted></video><canvas id="c"></canvas><div id="red"></div>
+<div id="start"><button id="go">Start camera</button><p id="msg">Sit facing the camera and look straight ahead for the first 8 seconds. Glasses are fine.</p><small>Keep this tab open in front, because browsers pause hidden tabs. Research prototype: do not rely on it while driving.</small></div></div>
+<div class="row"><button id="cal">Recalibrate</button><button id="mute" aria-pressed="false">Mute alarm</button><button id="fx">Face mesh: full</button><button id="stop">Stop camera</button></div></section>
 <aside><div id="status" role="status"><div id="state">Camera off</div><div id="why">Press Start camera to begin.</div></div>
+<div class="box"><h2>Eye closure, last 30 seconds</h2><canvas id="trace" role="img" aria-label="Graph of eye closure. Above the dashed line the eyes count as closed."></canvas></div>
 <dl><div><dt>Eyes</dt><dd id="eyes">–</dd></div><div><dt>Closed for</dt><dd id="shut">–</dd></div><div><dt>PERCLOS<small>eyes closed, last 60 s</small></dt><dd id="per">–</dd></div><div><dt>Yawns<small>last 5 min</small></dt><dd id="yawn">–</dd></div><div><dt>SHIELD network score<small>information only</small></dt><dd id="net">–</dd></div><div><dt>Speed</dt><dd id="fps">–</dd></div></dl>
-<div id="log"><h2>Events</h2><ol id="ev"><li>No events yet.</li></ol></div></aside></main>
+<div class="box"><h2>Events</h2><ol id="ev"><li>No events yet.</li></ol></div></aside></main>
 <script type="module">
-import {Detector} from './detector.js';
-const $=i=>document.getElementById(i),v=$('v'),c=$('c'),g=c.getContext('2d'),grab=document.createElement('canvas');
-const NAME={ALERT:'Alert',CALIBRATING:'Calibrating',WARNING:'Warning',DROWSY:'Drowsy',SEARCHING:'Looking for face','NO FACE':'No face'};
-const ready=new Detector().load();ready.catch(()=>{});let det,lock,
-on=false,muted=false,last='',fps=0,ctx,osc,vol,began;
-function sound(play){if(!ctx)return;vol.gain.setTargetAtTime(play&&!muted?.35:0,ctx.currentTime,.01)}
-function audio(){if(ctx){ctx.resume();return}ctx=new AudioContext();osc=ctx.createOscillator();vol=ctx.createGain();osc.type='square';vol.gain.value=0;osc.connect(vol).connect(ctx.destination);osc.start();setInterval(()=>{osc.frequency.value=osc.frequency.value>1000?880:1320},250)}
-function off(t){on=false;sound(false);lock?.release();lock=null;(v.srcObject?.getTracks()||[]).forEach(x=>x.stop());v.srcObject=null;g.clearRect(0,0,c.width,c.height);document.body.dataset.s='OFF';$('state').textContent='Camera off';$('why').textContent='Press Start camera to begin.';$('start').hidden=false;$('go').disabled=false;if(t)$('msg').textContent=t}
-async function start(){audio();$('go').disabled=true;$('msg').textContent='Loading the models. The first visit downloads about 40 MB…';
- try{det=await ready}catch(e){console.error(e);off('The models could not be loaded. Check the internet connection and reload this page.');return}
- $('msg').textContent='Opening camera…';
- try{v.srcObject=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1280},height:{ideal:720}}});await v.play()}
- catch(e){off(e.name==='NotAllowedError'?'Camera access is blocked. Allow it from the icon in the address bar, then press Start camera.':'The camera could not be opened. Close other apps that use it, then press Start camera.');return}
- det.reset();det.loadShield();navigator.wakeLock?.request('screen').then(l=>{lock=l},()=>{});$('start').hidden=true;on=true;last='';began=performance.now();$('ev').textContent='';loop()}
-async function loop(){const x=grab.getContext('2d',{willReadFrequently:true});let seen=-1,prev=performance.now();
- while(on){const w=v.videoWidth,h=v.videoHeight;if(!w||v.currentTime===seen){await new Promise(r=>setTimeout(r,4));continue}seen=v.currentTime;
- const t=performance.now(),k=Math.min(1,960/Math.max(w,h));grab.width=Math.round(w*k);grab.height=Math.round(h*k);x.drawImage(v,0,0,grab.width,grab.height);let s;
- try{s=await det.step(x.getImageData(0,0,grab.width,grab.height),t/1000)}catch(e){console.error(e);off('Detection stopped because of an error. Reload this page.');return}
- if(!on)return;fps=fps*.9+100/(t-prev||33);prev=t;show(s,w,h);await new Promise(r=>setTimeout(r,0))}}
-function show(s,w,h){document.body.dataset.s=s.state;$('state').textContent=NAME[s.state];
- $('why').textContent=s.state==='CALIBRATING'?`Look straight ahead (${Math.round(s.progress*100)}%)`:s.reasons.join('. ')||'Eyes open, driver attentive.';
- const face=s.eyes.length>0;$('eyes').textContent=face?(s.closed?'Closed':'Open'):'–';$('shut').textContent=face?s.shut_for.toFixed(1)+' s':'–';$('per').textContent=face?Math.round(s.perclos*100)+'%':'–';$('yawn').textContent=s.yawns;$('net').textContent=s.shield==null?'–':s.shield.toFixed(2);$('fps').textContent=Math.round(fps)+' FPS';sound(s.alarm);
- c.width=w;c.height=h;g.lineWidth=Math.max(2,w/320);g.strokeStyle=getComputedStyle(document.body).getPropertyValue('--state');
- for(const e of s.eyes){g.beginPath();e.forEach((p,i)=>g[i?'lineTo':'moveTo'](p[0]*w,p[1]*h));g.closePath();g.stroke()}
- if(s.state!==last){last=s.state;const li=document.createElement('li'),t=document.createElement('time');t.textContent=((performance.now()-began)/1000).toFixed(1)+' s';li.append(t,NAME[s.state]+(s.reasons[0]?': '+s.reasons[0]:''));$('ev').prepend(li);while($('ev').children.length>50)$('ev').lastChild.remove()}}
-$('go').onclick=start;$('stop').onclick=()=>off();$('cal').onclick=()=>det?.reset();
-$('mute').onclick=()=>{muted=!muted;$('mute').textContent=muted?'Unmute alarm':'Mute alarm';$('mute').setAttribute('aria-pressed',muted)};
+import {Detector, MESH, LINES} from './detector.js';
+import {L} from './engine.js';
+const $ = i => document.getElementById(i), v = $('v'), c = $('c'), g = c.getContext('2d'), tr = $('trace'), tg = tr.getContext('2d'), grab = document.createElement('canvas');
+const NAME = {ALERT: 'Alert', CALIBRATING: 'Calibrating', WARNING: 'Warning', DROWSY: 'Drowsy', SEARCHING: 'Looking for face', 'NO FACE': 'No face'}, FX = ['full', 'eyes only', 'off'];
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, ready = new Detector().load(); ready.catch(() => {});
+let det, lock, on = false, muted = false, last = '', wasYawn = false, fps = 0, fx = 0, box = null, hist = [], ctx, osc, vol, began;
+
+function sound(play) { if (ctx) vol.gain.setTargetAtTime(play && !muted ? .35 : 0, ctx.currentTime, .01); }
+function audio() {
+  if (ctx) { ctx.resume(); return; }
+  ctx = new AudioContext(); osc = ctx.createOscillator(); vol = ctx.createGain(); osc.type = 'square'; vol.gain.value = 0; osc.connect(vol).connect(ctx.destination); osc.start();
+  setInterval(() => { osc.frequency.value = osc.frequency.value > 1000 ? 880 : 1320; }, 250);
+}
+function off(text) {
+  on = false; sound(false); lock?.release(); lock = null; (v.srcObject?.getTracks() || []).forEach(x => x.stop()); v.srcObject = null; g.clearRect(0, 0, c.width, c.height);
+  document.body.dataset.s = 'OFF'; $('state').textContent = 'Camera off'; $('why').textContent = 'Press Start camera to begin.'; $('start').hidden = false; $('go').disabled = false; $('stage').style.aspectRatio = '';
+  if (text) $('msg').textContent = text;
+}
+async function start() {
+  audio(); $('go').disabled = true; $('msg').textContent = 'Loading the models. The first visit downloads about 40 MB…';
+  try { det = await ready; } catch (e) { console.error(e); off('The models could not be loaded. Check the internet connection and reload this page.'); return; }
+  $('msg').textContent = 'Opening camera…';
+  try { v.srcObject = await navigator.mediaDevices.getUserMedia({video: {facingMode: 'user', width: {ideal: 1280}, height: {ideal: 720}}}); await v.play(); }
+  catch (e) { off(e.name === 'NotAllowedError' ? 'Camera access is blocked. Allow it from the icon in the address bar, then press Start camera.' : 'The camera could not be opened. Close other apps that use it, then press Start camera.'); return; }
+  det.reset(); det.loadShield(); navigator.wakeLock?.request('screen').then(l => { lock = l; }, () => {});
+  $('start').hidden = true; on = true; last = ''; box = null; hist = []; began = performance.now(); $('ev').textContent = ''; loop();
+}
+async function loop() {
+  const x = grab.getContext('2d', {willReadFrequently: true}); let seen = -1, prev = performance.now();
+  while (on) {
+    const w = v.videoWidth, h = v.videoHeight; if (!w || v.currentTime === seen) { await new Promise(r => setTimeout(r, 4)); continue; } seen = v.currentTime;
+    const t = performance.now(), k = Math.min(1, 960 / Math.max(w, h)); grab.width = Math.round(w * k); grab.height = Math.round(h * k); x.drawImage(v, 0, 0, grab.width, grab.height); let s;
+    try { s = await det.step(x.getImageData(0, 0, grab.width, grab.height), t / 1000); } catch (e) { console.error(e); off('Detection stopped because of an error. Reload this page.'); return; }
+    if (!on) return; fps = fps * .9 + 100 / (t - prev || 33); prev = t; show(s, w, h, t); await new Promise(r => setTimeout(r, 0));
+  }
+}
+function log(text) {
+  const li = document.createElement('li'), t = document.createElement('time'); t.textContent = ((performance.now() - began) / 1000).toFixed(1) + ' s'; li.append(t, text);
+  $('ev').prepend(li); while ($('ev').children.length > 50) $('ev').lastChild.remove();
+}
+function show(s, w, h, t) {
+  document.body.dataset.s = s.state; $('state').textContent = NAME[s.state];
+  $('why').textContent = s.state === 'CALIBRATING' ? `Look straight ahead (${Math.round(s.progress * 100)}%)` : s.reasons.join('. ') || (s.yawning ? 'Yawn detected.' : 'Eyes open, driver attentive.');
+  const face = !!s.pts; $('eyes').textContent = face ? (s.closed ? 'Closed' : 'Open') : '–'; $('shut').textContent = face ? s.shut_for.toFixed(1) + ' s' : '–'; $('per').textContent = face ? Math.round(s.perclos * 100) + '%' : '–';
+  $('yawn').textContent = s.yawns; $('net').textContent = s.shield == null ? '–' : s.shield.toFixed(2); $('fps').textContent = Math.round(fps) + ' FPS'; sound(s.alarm);
+  if (s.state !== last) { last = s.state; log(NAME[s.state] + (s.reasons[0] ? ': ' + s.reasons[0] : '')); }
+  if (s.yawning && !wasYawn) log(`Yawn ${s.yawns} detected`); wasYawn = s.yawning;
+  hist.push([t, face ? s.eye_score : null]); while (hist[0][0] < t - 30000) hist.shift();
+  const colour = getComputedStyle(document.body).getPropertyValue('--s'); overlay(s, w, h, t, colour); graph(t, colour);
+}
+// The camera picture is shown mirrored, so x is flipped here and the text stays readable.
+function overlay(s, w, h, t, colour) {
+  const k = Math.max(1, 1100 / Math.max(w, h)), W = c.width = Math.round(w * k), H = c.height = Math.round(h * k), u = Math.max(W, H) / 1100; $('stage').style.aspectRatio = `${w}/${h}`;
+  if (!s.pts || fx === 2) { box = null; return; }
+  const P = s.pts.map(p => [(1 - p.x) * W, p.y * H]), lines = (list, width, alpha, col = colour) => { g.beginPath(); for (const {start: a, end: b} of list) { g.moveTo(P[a][0], P[a][1]); g.lineTo(P[b][0], P[b][1]); } g.lineWidth = width * u; g.globalAlpha = alpha; g.strokeStyle = col; g.stroke(); };
+  g.lineCap = 'round';
+  const xs = P.map(p => p[0]), ys = P.map(p => p[1]), m = 22 * u, now = [Math.min(...xs) - m, Math.min(...ys) - m, Math.max(...xs) + m, Math.max(...ys) + m];
+  box = box ? box.map((b, i) => b + (now[i] - b) * .45) : now; const [x0, y0, x1, y1] = box;
+  if (fx === 0) {
+    lines(MESH, .8, .34); lines(LINES.oval, 2, .75);
+    if (!calm) {   // a band of light that travels down the face mesh
+      const y = y0 + (y1 - y0) * ((t / (s.state === 'CALIBRATING' ? 1300 : 3200)) % 1), r = 34 * u; g.save(); g.beginPath(); g.rect(x0, y - r, x1 - x0, r * 2); g.clip(); lines(MESH, 1.5, .85); g.restore();
+    }
+    const q = 30 * u; g.globalAlpha = 1; g.lineWidth = 3.5 * u; g.beginPath();
+    for (const [x, y, dx, dy] of [[x0, y0, 1, 1], [x1, y0, -1, 1], [x0, y1, 1, -1], [x1, y1, -1, -1]]) { g.moveTo(x + dx * q, y); g.lineTo(x, y); g.lineTo(x, y + dy * q); } g.stroke();
+    lines(LINES.lips, s.yawning ? 3.5 : 1.6, s.yawning ? 1 : .7, s.yawning ? '#ffb547' : colour);
+  }
+  g.shadowColor = colour; g.shadowBlur = 10 * u; lines(LINES.eyes, 2.6, 1); g.shadowBlur = 0;
+  if (!s.closed && P.length > 477) for (const i of [468, 473]) { const r = Math.hypot(P[i][0] - P[i + 1][0], P[i][1] - P[i + 1][1]); g.beginPath(); g.arc(P[i][0], P[i][1], r, 0, 7); g.lineWidth = 1.8 * u; g.strokeStyle = '#fff'; g.globalAlpha = .9; g.stroke(); }
+  g.globalAlpha = 1;
+  const text = s.state === 'CALIBRATING' ? `Learning your eyes ${Math.round(s.progress * 100)}%` : s.yawning ? 'Yawn' : s.closed ? `Eyes closed ${s.shut_for.toFixed(1)} s` : 'Eyes open';
+  g.font = `${22 * u}px Bahnschrift,"DIN Alternate","Segoe UI",sans-serif`; const tw = g.measureText(text).width + 22 * u, th = 34 * u, lx = Math.min(Math.max(0, x0), W - tw), ly = Math.max(0, y0 - th - 8 * u);
+  g.fillStyle = colour; g.fillRect(lx, ly, tw, th); g.fillStyle = '#0b1016'; g.textBaseline = 'middle'; g.fillText(text, lx + 11 * u, ly + th / 2 + u);
+}
+function graph(t, colour) {
+  const d = devicePixelRatio || 1, W = tr.clientWidth * d, H = tr.clientHeight * d; if (tr.width !== Math.round(W)) tr.width = Math.round(W); if (tr.height !== Math.round(H)) tr.height = Math.round(H);
+  tg.clearRect(0, 0, W, H); const X = q => W * (1 - (t - q) / 30000), Y = s => H - 3 * d - s * (H - 6 * d), lim = Y(L.CLOSED_SCORE);
+  tg.setLineDash([5 * d, 5 * d]); tg.strokeStyle = '#93a4b3'; tg.lineWidth = d; tg.beginPath(); tg.moveTo(0, lim); tg.lineTo(W, lim); tg.stroke(); tg.setLineDash([]);
+  tg.fillStyle = '#ff4d4d55'; for (let i = 1; i < hist.length; i++) if (hist[i][1] > L.CLOSED_SCORE) tg.fillRect(X(hist[i - 1][0]), 0, X(hist[i][0]) - X(hist[i - 1][0]) + 1, H);
+  tg.strokeStyle = colour; tg.lineWidth = 2 * d; tg.beginPath(); let pen = false; for (const [q, s] of hist) { if (s === null) { pen = false; continue; } tg[pen ? 'lineTo' : 'moveTo'](X(q), Y(s)); pen = true; } tg.stroke();
+}
+$('go').onclick = start; $('stop').onclick = () => off(); $('cal').onclick = () => det?.reset();
+$('fx').onclick = () => { fx = (fx + 1) % 3; $('fx').textContent = 'Face mesh: ' + FX[fx]; };
+$('mute').onclick = () => { muted = !muted; $('mute').textContent = muted ? 'Unmute alarm' : 'Mute alarm'; $('mute').setAttribute('aria-pressed', muted); };
 </script></body></html>

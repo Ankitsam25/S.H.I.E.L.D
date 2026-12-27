@@ -1,6 +1,6 @@
 // Port of src/pipeline.py: camera frame -> face landmarks -> EyeNet (+ SHIELD) -> engine. Everything runs in this browser.
 import {FaceLandmarker, FilesetResolver} from 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.5.0/vision_bundle.mjs';
-import {ort, session, bytes, normalise, clamp, R_EYE, L_EYE} from './common.js';
+import {ort, session, bytes, normalise, clamp} from './common.js';
 import {DrowsinessEngine} from './engine.js';
 const EYE = 96, sigmoid = x => 1 / (1 + Math.exp(-x)), DEG = 180 / Math.PI;
 
@@ -18,6 +18,9 @@ function eyeCrop(img, a, b, flip) {
   }
   return out;
 }
+
+export const MESH = FaceLandmarker.FACE_LANDMARKS_TESSELATION, LINES = {
+  eyes: [...FaceLandmarker.FACE_LANDMARKS_LEFT_EYE, ...FaceLandmarker.FACE_LANDMARKS_RIGHT_EYE], lips: FaceLandmarker.FACE_LANDMARKS_LIPS, oval: FaceLandmarker.FACE_LANDMARKS_FACE_OVAL};
 
 export class Detector {
   async load() {
@@ -48,9 +51,10 @@ export class Detector {
     const x = new Float32Array(2 * 3 * EYE * EYE);
     normalise(eyeCrop(img, pts[33], pts[133], false), EYE * EYE, x, 0); normalise(eyeCrop(img, pts[362], pts[263], true), EYE * EYE, x, 3 * EYE * EYE);
     const o = Object.values(await this.eye.run({eyes: new ort.Tensor('float32', x, [2, 3, EYE, EYE])}))[0].data;
+    const gap = (a, b) => Math.hypot(pts[a].x - pts[b].x, pts[a].y - pts[b].y);
     // Head turned away: trust the eye nearer the camera, i.e. the wider one.
     const w = (a, b) => (pts[a].x - pts[b].x) ** 2 + (pts[a].y - pts[b].y) ** 2, wr = w(33, 133), wl = w(362, 263);
-    return {pts, blink: (bs.eyeBlinkLeft + bs.eyeBlinkRight) / 2, jaw: bs.jawOpen, pitch: Math.atan2(m[6] / n(1), m[10] / n(2)) * DEG,
+    return {pts, blink: (bs.eyeBlinkLeft + bs.eyeBlinkRight) / 2, jaw: bs.jawOpen, mar: gap(13, 14) / (gap(78, 308) + 1e-6), pitch: Math.atan2(m[6] / n(1), m[10] / n(2)) * DEG,
       eye_closed: (sigmoid(o[0]) * wr + sigmoid(o[1]) * wl) / (wr + wl)};
   }
   async step(img, t) {
@@ -59,6 +63,6 @@ export class Detector {
       this.shieldT = t;
       this.shieldScore(img, f.pts).then(s => { if (s !== null && engine === this.engine) this.shield = this.shield === null ? s : .8 * this.shield + .2 * s; });
     }
-    return {...engine.update(t, f), shield: this.shield, eyes: f ? [R_EYE, L_EYE].map(e => e.map(i => [f.pts[i].x / img.width, f.pts[i].y / img.height])) : []};
+    return {...engine.update(t, f), shield: this.shield, pts: f && f.pts.map(p => ({x: p.x / img.width, y: p.y / img.height}))};
   }
 }
